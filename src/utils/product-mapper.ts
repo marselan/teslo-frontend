@@ -6,7 +6,7 @@ export const productMapper = (response: ProductsResponse): ProductsResponse => {
     const products = response.products;
     const newProducts = products.map(product => ({
         ...product,
-        images: product.images.map(image => (`${baseURL}/files/product/${image}`))
+        images: product.images.map(image => (image.startsWith('http') ? image : `${baseURL}/files/product/${image}`))
     }))
     return { ...response, products: newProducts };
 }

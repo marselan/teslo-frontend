@@ -1,7 +1,27 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { Search, Bell, MessageSquare, Settings } from 'lucide-react';
+import { useAuthStore } from '@/auth/store/auth-store';
+import { useNavigate, useSearchParams } from 'react-router';
 
 export const AdminHeader: React.FC = () => {
+
+  const searchRef = useRef<HTMLInputElement>(null);
+  const { user } = useAuthStore();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
+
+  const onKeyDownHandle = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key !== 'Enter') return;
+    const query = searchRef.current?.value;
+    if (!query) {
+      navigate('/admin/catalog');
+      return;
+    }
+    searchParams.set('query', query);
+    setSearchParams(searchParams);
+
+  }
+
   return (
     <header className="bg-white border-b border-gray-200 px-6 py-4 h-18">
       <div className="flex items-center justify-between">
@@ -10,9 +30,11 @@ export const AdminHeader: React.FC = () => {
           <div className="relative">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
             <input
+              ref={searchRef}
               type="text"
               placeholder="Search..."
               className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+              onKeyDown={e => onKeyDownHandle(e)}
             />
           </div>
         </div>
@@ -33,7 +55,9 @@ export const AdminHeader: React.FC = () => {
           </button>
 
           <div className="w-8 h-8 bg-linear-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white font-semibold text-sm cursor-pointer hover:shadow-lg transition-shadow">
-            JD
+            {
+              (user?.fullName.split(' ')[0][0] || '') + (user?.fullName.split(' ')[1][0] || '')
+            }
           </div>
         </div>
       </div>

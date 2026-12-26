@@ -11,7 +11,6 @@ export const CustomPagination = ({ pageCount }: Props) => {
     const [searchParams, setSearchParams] = useSearchParams();
     const pageValue = searchParams.get('page') ?? '1';
     let page = isNaN(+pageValue) ? 1 : +pageValue;
-    console.log({ page })
     const setPage = (newPage: number) => {
         if (newPage < 1 || newPage > pageCount) return;
         searchParams.set('page', newPage.toString());

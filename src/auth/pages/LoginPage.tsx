@@ -4,24 +4,38 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Link, useNavigate } from "react-router"
-import { loginAction } from "../actions/login-action"
-
+import { toast } from "sonner"
+import { useState } from "react"
+import { useAuthStore } from "../store/auth-store"
 export function LoginPage() {
 
+    const [isPosting, setIsPosting] = useState(false);
     const navigate = useNavigate();
+
+    const { login } = useAuthStore();
 
     const handleLogin = async (event: React.SubmitEvent<HTMLFormElement>) => {
         event.preventDefault();
         const formData = new FormData(event.target as HTMLFormElement);
         const email = formData.get('email') as string;
         const password = formData.get('password') as string;
-        try {
-            const data = await loginAction(email, password);
-            localStorage.setItem('token', data.token);
-            navigate('/');
-        } catch (error) {
 
+        setIsPosting(true);
+        const isValid = await login(email, password);
+        setIsPosting(false);
+        if (isValid) {
+            navigate('/');
+            return;
         }
+        toast.error("email and/or password not valid.")
+    }
+
+    const talkToSwift = () => {
+        window.webkit?.messageHandlers?.swift?.postMessage(
+            JSON.stringify({
+                accessToken: 'access-token',
+                refreshToken: 'refresh-token',
+            }));
     }
 
     return (
@@ -48,8 +62,13 @@ export function LoginPage() {
                                 </div>
                                 <Input id="password" name="password" type="password" placeholder="Password" required />
                             </div>
-                            <Button type="submit" className="w-full">
+                            <Button type="submit" variant="default" className="w-full" disabled={isPosting}>
                                 Login
+                            </Button>
+                            <Button
+                                onClick={talkToSwift}
+                                type="submit" variant="default" className="w-full" disabled={isPosting}>
+                                Talk to Swift
                             </Button>
                             <div className="relative text-center text-sm after:absolute after:inset-0 after:top-1/2 after:z-0 after:flex after:items-center after:border-t after:border-border">
                                 <span className="relative z-10 bg-background px-2 text-muted-foreground">Or continue with</span>

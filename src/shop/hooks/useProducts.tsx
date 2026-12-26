@@ -41,9 +41,8 @@ export const useProducts = () => {
     const query = searchParams.get('query') || '';
 
 
-
     return useQuery({
-        queryKey: ['products', { offset, gender, sizes, minPrice, maxPrice }],
+        queryKey: ['products', { offset, gender, sizes, minPrice, maxPrice, query }],
         queryFn: () => getProductsAction({
             offset,
             gender,

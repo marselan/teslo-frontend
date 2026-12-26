@@ -2,7 +2,7 @@ import tesloApi from "@/api/tesloApi";
 import type { AuthResponse } from "@/types/auth-response";
 
 export const loginAction = async (email: string, password: string): Promise<AuthResponse> => {
-    const { data } = await tesloApi.post<AuthResponse>('/auth / login', {
+    const { data } = await tesloApi.post<AuthResponse>('/auth/login', {
         email,
         password,
     })

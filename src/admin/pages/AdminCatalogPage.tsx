@@ -3,10 +3,17 @@ import { AdminTitle } from "../components/AdminTitle"
 import { Link } from "react-router"
 import { CustomPagination } from "@/components/custom/CustomPagination"
 import { Button } from "@/components/ui/button"
-import { PlusIcon } from "lucide-react"
+import { PencilIcon, PlusIcon } from "lucide-react"
+import { useProducts } from "@/shop/hooks/useProducts"
+import { currencyFormatter } from "@/utils/current-formater"
 
 
 export const AdminCatalogPage = () => {
+    const { data, error } = useProducts();
+
+    if (error) return <div>Something went wrong. Please try again later.</div>
+    const products = data?.products ?? [];
+
     return (
         <div>
 
@@ -42,27 +49,37 @@ export const AdminCatalogPage = () => {
                     </TableRow>
                 </TableHeader>
                 <TableBody>
-                    <TableRow>
-                        <TableCell>
-                            <img src='https://placehold.co/250x250'
-                                alt='Product'
-                                className="w-20 h-20 object-cover rounded-md"
-                            />
-                        </TableCell>
-                        <TableCell className="font-medium">Product 1</TableCell>
-                        <TableCell>$250</TableCell>
-                        <TableCell>Category 1</TableCell>
-                        <TableCell>56</TableCell>
-                        <TableCell>S,M,XL</TableCell>
-                        <TableCell className="text-right">
-                            <Link to={`/admin/product/t-shirt-teslo`}>Edit</Link>
-                        </TableCell>
-                    </TableRow>
+
+
+                    {products.map(product => (
+                        <TableRow key={product.id}>
+                            <TableCell>
+                                <img src={product.images[0]}
+                                    alt='Product'
+                                    className="w-20 h-20 object-cover rounded-md"
+                                />
+                            </TableCell>
+                            <Link to={`/admin/product/${product.id}`}
+                                className="hover:text-blue-500">
+                                <TableCell className="font-medium">{product.title}</TableCell>
+                            </Link>
+                            <TableCell>{currencyFormatter(product.price)}</TableCell>
+                            <TableCell>{product.gender}</TableCell>
+                            <TableCell>{product.stock}</TableCell>
+                            <TableCell>{product.sizes.join(', ')}</TableCell>
+                            <TableCell className="text-right">
+                                <Link to={`/admin/product/${product.id}`}>
+                                    <PencilIcon className="w-4 h-4 text-blue-500" />
+                                </Link>
+                            </TableCell>
+                        </TableRow>
+                    ))}
+
                 </TableBody>
             </Table>
 
 
-            <CustomPagination pageCount={10} />
+            <CustomPagination pageCount={data?.pages ?? 1} />
 
         </div >
     )
