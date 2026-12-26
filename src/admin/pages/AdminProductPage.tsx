@@ -25,10 +25,6 @@ export const AdminProductPage = () => {
                 console.log('PRODUCT UPDATED')
                 navigate(`/admin/product/${data.id}`);
             },
-            onError: (error) => {
-                toast.error("Couldn't update the product.");
-                console.log('ERROR')
-            }
         })
     };
 
